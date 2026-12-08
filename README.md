@@ -1,74 +1,273 @@
-# Food Ordering and Bill Management Website
+# Gather & Grain
 
-A Java 17 / Spring Boot 3 backend for a server-rendered food ordering simulation. Thymeleaf is included so a later frontend can use the view contract below, but this project intentionally contains no templates, HTML, CSS, or JavaScript.
+Food Ordering and Bill Management Website (Spring MVC)
 
-There is no database, authentication, or payment processing. The menu is fixed in memory, orders are retained in memory for the life of the application, and each visitor's cart and checkout state live in their HTTP session.
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen)
+![Build](https://img.shields.io/badge/Build-Maven-blue)
 
-## Architecture
+---
+
+## Overview
+
+Gather & Grain is a server-rendered and real-time **food ordering and bill management web application** built with Java 17, Spring Boot 3.3.5, Spring Web MVC, Thymeleaf, and vanilla JavaScript. It simulates a complete restaurant ordering workflow—browsing categorized dishes, managing a session-isolated cart with live bill calculations, applying promotional coupons, placing idempotent orders, and tracking live kitchen stages via Server-Sent Events (SSE).
+
+---
+
+## Screenshot Gallery
+
+> **Note:** Automated browser screenshots could not be captured in this environment because neither Playwright nor Chrome remote debugging was available. Add your PNG captures (recommended `1280x720`) to `docs/screenshots/` using the filenames below:
+
+| Screen | Expected File | Status |
+|---|---|---|
+| Menu (Desktop) | `docs/screenshots/menu-desktop.png` | Pending capture |
+| Menu (Mobile width) | `docs/screenshots/menu-mobile.png` | Pending capture |
+| Cart with coupon applied | `docs/screenshots/cart-coupon.png` | Pending capture |
+| Checkout & payment simulation | `docs/screenshots/checkout.png` | Pending capture |
+| Order summary & receipt | `docs/screenshots/order-summary.png` | Pending capture |
+| Live kitchen tracking (SSE) | `docs/screenshots/live-kitchen-tracking.png` | Pending capture |
+| Wishlist drawer | `docs/screenshots/wishlist.png` | Pending capture |
+| Dark theme | `docs/screenshots/dark-theme.png` | Pending capture |
+
+---
+
+## Features
+
+- **Menu Browsing & Filtering**: Browse 16 dishes across 4 categories (`STARTERS`, `MAINS`, `DRINKS`, `DESSERTS`) with highlighted offers, quick-view nutrition/allergen modal, live search, dietary chips (`All`, `Veg`, `Chef's`, `Spicy`), in-stock toggle, and sorting (`Featured`, `Price: Low to high`, `Price: High to low`, `Name: A to Z`).
+- **1-Click Meal Builder**: Curated combo presets that add multiple dishes to the cart and apply `SAVE10` in one action.
+- **Session-Isolated Cart & Live Drawer**: Cart state lives in `HttpSession` with `−` / `+` quantity steppers, stock validation, and a slide-over live cart drawer.
+- **Demo Promo Codes & Revalidation**: Supports `SAVE10` (10% off at ₹300.00+) and `FLAT50` (₹50.00 off at ₹500.00+) as **demo promo codes**, automatically revalidating eligibility on every cart change.
+- **Precision Bill Breakdown**: Calculates `subtotal`, `discount`, `taxableAmount`, `tax` (5% default), and `total` using `BigDecimal` with `HALF_UP` rounding to 2 decimal places.
+- **Idempotent Checkout**: Uses a session-scoped `UUID` `checkoutToken` and Post/Redirect/Get so repeated form submissions return the original order instead of creating duplicates.
+- **Checkout Preferences (Simulation)**: Supports choosing fulfillment (`Dine-in Table`, `Counter Pickup`, `Express Delivery`), simulated payment method (`UPI / Instant`, `Card`, `Pay at Counter`), special kitchen notes, and eco-cutlery preference.
+- **Live Kitchen Tracking (SSE)**: Streams real-time order progress (`RECEIVED` -> `PREPARING` -> `QUALITY_CHECK` -> `READY_FOR_PICKUP` -> `COMPLETED`) over `EventSource` (`GET /api/orders/{orderNumber}/stream`) with printable receipts and 1-click reorder.
+- **Wishlist**: Session-backed saved favourites (`/api/wishlist/**`) with dish card heart toggles and 1-click move-to-cart.
+- **Theme & Visuals**: Light and dark themes persisted in `localStorage`, custom SVG dish illustrations (`1.svg`–`16.svg`, `fallback.svg`) and brand emblem (`favicon.svg`).
+- **Dual Web + REST API**: Full Thymeleaf MVC views alongside JSON endpoints under `/api/**`.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Java 17 |
+| Framework | Spring Boot 3.3.5 (Spring Web MVC, Bean Validation) |
+| Templating | Thymeleaf |
+| Frontend | HTML5, CSS3, Vanilla JavaScript (`fetch`, `EventSource`) |
+| Real-time | Spring `SseEmitter` + `ScheduledExecutorService` |
+| Build & Coverage | Maven, JaCoCo (`0.8.13`, 85% service line coverage gate) |
+| Testing | JUnit 5, Spring Test (`MockMvc`) |
+
+---
+
+## Architecture Overview
 
 ```text
-Browser
-  │ HTTP requests / view responses
-  ▼
-MVC controllers ──► services ──► in-memory menu repository
-                         │
-                         ├── session cart rules and billing
-                         └── thread-safe recent-order store
+Browser (Thymeleaf + app.js)
+  │
+  ├── MVC HTTP requests / HTML views ──► MVC Controllers (@Controller)
+  │                                            │
+  └── AJAX / SSE (/api/**) ────────────► REST Controllers (@RestController)
+                                               │
+                                               ▼
+                                        Services Layer
+                                  (MenuService, CartService,
+                                   BillingService, CouponService,
+                                   CheckoutService, OrderService,
+                                   OrderTrackingService)
+                                               │
+                                               ▼
+                                  In-Memory Stores & Session
+                             (InMemoryMenuRepository, HttpSession)
 ```
 
-Controllers bind request data, call services, and prepare view models. Business rules are implemented in services. Dependencies use constructor injection.
+- **Controllers (`com.example.foodorder.web`, `com.example.foodorder.web.api`)**: Bind request data, delegate to services, and return Thymeleaf views or JSON/SSE responses.
+- **Services (`com.example.foodorder.service`)**: Enforce quantity, stock, coupon, billing, idempotent checkout, and kitchen tracking rules.
+- **SSE Tracking**: `OrderTrackingService` registers active orders and advances stages every `6` seconds via a daemon `ScheduledExecutorService`, broadcasting `status` events to all `SseEmitter` subscribers on `GET /api/orders/{orderNumber}/stream`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for deeper concurrency and SSE notes.
 
-## Run
+---
 
-With Maven and a Java 17+ runtime available on `PATH`:
+## Business Rules
 
-```sh
-mvn spring-boot:run
-mvn clean test
-mvn clean verify
-```
+| Rule | Value / Behavior (from code & `application.yml`) |
+|---|---|
+| Fixed menu size | 16 dishes total: 4 per category (`STARTERS`, `MAINS`, `DRINKS`, `DESSERTS`), with 4 marked out of stock (`inStock = false`) |
+| Quantity per item | `1` through `app.max-quantity-per-item` (default `10`); adding an existing item merges quantities up to the cap |
+| Out-of-stock handling | Rejected on add, update, and checkout (`OutOfStockException` -> HTTP `409` on API, redirect with error flash on MVC) |
+| Demo coupons | `SAVE10`: `10.00%` off, min subtotal `300.00`; `FLAT50`: `50.00` flat off, min subtotal `500.00` (trimmed, case-insensitive) |
+| Coupon revalidation | Re-checked on every `BillingService.calculate(cart)` call; ineligible coupons are cleared with a message; discount capped at subtotal |
+| Tax & rounding | `app.tax-rate: 0.05` (5%), `BigDecimal` with `RoundingMode.HALF_UP` to 2 decimal places (`subtotal -> discount -> taxableAmount -> tax -> total`) |
+| Order numbers | `ORD-yyyyMMdd-NNNN` sequential per day using injected `Clock` (`OrderNumberGenerator`) |
+| Order retention | Latest `20` orders retained in memory (`OrderService`); oldest evicted FIFO along with its used checkout token |
 
-`mvn clean verify` also writes the JaCoCo report to `target/site/jacoco/index.html` and enforces at least 85% line coverage in the service package.
-
-## Business rules
-
-- The fixed menu contains four items in each category and four unavailable items.
-- Carts are isolated by HTTP session. Quantities are from 1 through `app.max-quantity-per-item` (default 10); adding a repeated item merges into its existing line.
-- Out-of-stock items are rejected when added, updated, or checked out. Removing an item is a separate action.
-- Coupon codes are trimmed and case-insensitive. `SAVE10` takes 10% off at a 300.00 minimum; `FLAT50` takes 50.00 off at a 500.00 minimum. Codes and values are configurable under `app.coupons` in `application.yml`.
-- Coupons are revalidated for every bill. If a cart change makes a coupon ineligible, it is removed and a message is exposed to the view. Discounts cannot exceed the subtotal.
-- Billing order is subtotal, discount, taxable amount, tax, then total. Money uses `BigDecimal` and `HALF_UP` rounding to two decimal places; the default tax rate is 5% (`app.tax-rate`).
-- Checkout uses a session token and Post/Redirect/Get. Repeated confirmation with the same token returns to the original recent order. A new checkout gets a new token.
-- Order numbers use `ORD-yyyyMMdd-NNNN`, with a daily sequence driven by the injected `Clock`. The application retains the latest 20 orders.
+---
 
 ## Endpoints
 
-| Method | Path | Request fields | Result |
-|---|---|---|---|
-| GET | `/` | — | Redirect to `/menu` |
-| GET | `/menu` | Optional `category` | `menu` view |
-| POST | `/cart/add` | `itemId`, `quantity` | Add/merge item; redirect to `/menu` |
-| GET | `/cart` | — | `cart` view |
-| POST | `/cart/update` | `itemId`, `quantity` | Update line; redirect to `/cart` |
-| POST | `/cart/remove` | `itemId` | Remove line; redirect to `/cart` |
-| POST | `/cart/coupon` | `code` | Apply coupon; redirect to `/cart` |
-| POST | `/cart/coupon/remove` | — | Remove coupon; redirect to `/cart` |
-| GET | `/checkout` | — | `checkout` view, or redirect an empty cart to `/cart` |
-| POST | `/checkout/confirm` | `checkoutToken` | Place one order; redirect to its order URL |
-| GET | `/order/{orderNumber}` | — | `order-summary` view or 404 `error` view |
+### Web Pages (MVC)
 
-## View contract
-
-| View | Model attributes | Flash attributes |
+| Method | Path | Description |
 |---|---|---|
-| `menu` | `menuByCategory`, `selectedCategory` (blank when unfiltered), `cartItemCount`, `maxQuantityPerItem` | `successMessage`, `errorMessage` |
-| `cart` | `cartItems`, `bill`, `appliedCoupon` (blank when none), `couponMessage`, `maxQuantityPerItem` | `successMessage`, `errorMessage`, `couponMessage` |
-| `checkout` | `cartItems`, `bill`, `checkoutToken` | `errorMessage` |
-| `order-summary` | `order` | `successMessage` after a successful checkout |
-| `error` | `errorMessage` | none |
+| `GET` | `/` | Redirects to `/menu` |
+| `GET` | `/menu` | Menu page (optional `?category=STARTERS\|MAINS\|DRINKS\|DESSERTS`) |
+| `POST` | `/cart/add` | Adds/merges item in session cart; redirects to `/menu` |
+| `GET` | `/cart` | Cart and itemized bill view |
+| `POST` | `/cart/update` | Updates item quantity; redirects to `/cart` |
+| `POST` | `/cart/remove` | Removes item; redirects to `/cart` |
+| `POST` | `/cart/coupon` | Applies demo coupon; redirects to `/cart` |
+| `POST` | `/cart/coupon/remove` | Removes applied coupon; redirects to `/cart` |
+| `GET` | `/checkout` | Checkout page (redirects to `/cart` if empty) |
+| `POST` | `/checkout/confirm` | Validates `checkoutToken`, places order, redirects to `/order/{orderNumber}` |
+| `GET` | `/order/{orderNumber}` | Order summary, receipt, and live kitchen tracker (`404` `error` view if not found) |
 
-`BillBreakdown` contains `subtotal`, `discount`, `taxableAmount`, `tax`, and `total`. `OrderSummary` contains `orderNumber`, the immutable item snapshot, `bill`, `couponCode`, and `createdAt`.
+### REST & SSE API (`/api/**`)
 
-## Assumptions
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/menu` | List/filter/sort menu (`category`, `q`, `sort`, `inStockOnly`, `dietary`) |
+| `GET` | `/api/menu/{id}` | Dish details and `DishMetadata` |
+| `GET` | `/api/cart` | Current session cart snapshot, bill breakdown, and coupon hints |
+| `POST` | `/api/cart/add` | Add `{ itemId, quantity }` to session cart |
+| `POST` | `/api/cart/update` | Update `{ itemId, quantity }` in session cart |
+| `POST` | `/api/cart/remove` | Remove `{ itemId }` from session cart |
+| `POST` | `/api/cart/coupon` | Apply `{ code }` to session cart |
+| `POST` | `/api/cart/coupon/remove` | Remove active coupon |
+| `GET` | `/api/wishlist` | Get saved wishlist items for the session |
+| `POST` | `/api/wishlist/toggle` | Toggle `{ itemId }` in wishlist |
+| `POST` | `/api/wishlist/remove` | Remove `{ itemId }` from wishlist |
+| `POST` | `/api/wishlist/move-to-cart` | Add `{ itemId }` (qty 1) to cart and remove from wishlist |
+| `GET` | `/api/orders/recent` | List retained orders with live kitchen status |
+| `GET` | `/api/orders/{orderNumber}` | Get order summary and live status |
+| `GET` | `/api/orders/{orderNumber}/stream` | `text/event-stream` SSE stream pushing `status` events |
+| `POST` | `/api/orders/{orderNumber}/advance` | Manually advance the order to the next kitchen stage |
 
-Checkout session state retains the completed order number long enough for repeated confirmation to redirect to the same order; the next checkout rotates the token. Recent order storage is shared by the running application process, while cart and checkout state are per session. A restart clears all orders.
+---
+
+## Getting Started
+
+### Prerequisites
+- **JDK 17+** (`java -version`)
+- **Maven 3.9+** (or Maven Wrapper; see note below)
+
+### Clone & Run
+
+```sh
+git clone https://github.com/NOT-NANI/gather-grain.git
+cd gather-grain
+```
+
+If Maven Wrapper (`mvnw` / `mvnw.cmd`) has been generated in the repo:
+
+```sh
+# macOS / Linux
+./mvnw spring-boot:run
+
+# Windows
+mvnw.cmd spring-boot:run
+```
+
+If `mvnw` is not yet present on your machine and you have Maven installed, generate it once or run Maven directly:
+
+```sh
+mvn -N wrapper:wrapper
+mvn spring-boot:run
+```
+
+Then open **http://localhost:8080** in your browser.
+
+### Run Tests & Coverage
+
+```sh
+./mvnw clean verify
+```
+
+---
+
+## Configuration
+
+Settings live in [src/main/resources/application.yml](src/main/resources/application.yml):
+
+```yaml
+app:
+  tax-rate: 0.05
+  max-quantity-per-item: 10
+  coupons:
+    SAVE10:
+      type: PERCENT
+      value: 10.00
+      min-subtotal: 300.00
+    FLAT50:
+      type: FLAT
+      value: 50.00
+      min-subtotal: 500.00
+```
+
+- `app.tax-rate`: Decimal tax rate applied after discounts (default `0.05` = 5%).
+- `app.max-quantity-per-item`: Maximum quantity allowed per cart line (default `10`).
+- `app.coupons.<CODE>`: Define `type` (`PERCENT` or `FLAT`), `value`, and `min-subtotal`.
+
+---
+
+## Testing
+
+Unit and `MockMvc` endpoint tests live under `src/test/java/com/example/foodorder/`:
+- `FoodOrderApplicationTest`
+- `service/`: `BillingServiceTest`, `CartServiceTest`, `CouponServiceTest`, `OrderServiceTest`, `OrderTrackingServiceTest`
+- `web/`: `WebEndpointsTest`, `ApiEndpointsTest`
+
+Running `./mvnw clean verify` (or `mvn clean verify`) enforces the JaCoCo rule in [pom.xml](pom.xml) requiring at least **85% line coverage** (`0.85`) on `com.example.foodorder.service` and generates the report at `target/site/jacoco/index.html`.
+
+---
+
+## Data and Limitations
+
+- **No database**: Menu items are hardcoded in `InMemoryMenuRepository`; orders and tracking state live in memory and **reset when the application restarts**.
+- **Session-only cart and wishlist**: Carts, checkout tokens, and wishlists are bound to the visitor's `HttpSession`.
+- **Simulation only**: No user authentication, accounts, or real payment processing—the checkout payment options (`UPI / Instant`, `Card`, `Pay at Counter`) are UI simulations.
+
+---
+
+## Project Structure
+
+```text
+.
+├── .gitignore
+├── README.md
+├── pom.xml
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── screenshots/
+└── src/
+    ├── main/
+    │   ├── java/com/example/foodorder/
+    │   │   ├── config/          # AppProperties, ClockConfig
+    │   │   ├── domain/          # Records & entities (Cart, MenuItem, OrderSummary, etc.)
+    │   │   ├── exception/       # Domain exceptions
+    │   │   ├── repository/      # MenuRepository & InMemoryMenuRepository
+    │   │   ├── service/         # Cart, Billing, Coupon, Checkout, Order & Tracking services
+    │   │   └── web/             # MVC controllers & REST/SSE controllers under api/
+    │   └── resources/
+    │       ├── application.yml
+    │       ├── static/          # css/, js/, images/dishes/, images/favicon.svg
+    │       └── templates/       # menu.html, cart.html, checkout.html, order-summary.html, error.html
+    └── test/
+        ├── java/com/example/foodorder/
+        └── resources/
+```
+
+---
+
+## Future Improvements
+
+- Persist menu, orders, and user wishlists to PostgreSQL with Spring Data JPA and Flyway migrations.
+- Add user accounts/authentication and order history across sessions.
+- Integrate a real payment gateway (such as Razorpay or Stripe test mode) for checkout.
+- Generate and commit the Maven Wrapper (`mvn -N wrapper:wrapper`) from a machine with Maven installed.
+
+---
+
+## License & Author
+
+- **License**: Not yet selected (add a `LICENSE` file once chosen).
+- **Author**: CHIRIVELU REVANTH KUMAR — [GitHub (@NOT-NANI)](https://github.com/NOT-NANI) · `[Your College]`
