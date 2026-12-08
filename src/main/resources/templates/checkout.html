@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Checkout · Gather & Grain</title><link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" th:href="@{/css/site.css(v=20261208n)}"></head>
+<body>
+<header class="site-header"><a class="brand" th:href="@{/menu}"><span class="brand-emblem" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 6v4"/><path d="M12 6c1.5-1.6 3-1.2 3 .4 0 1.2-1.4 2-3 2.6-1.6-.6-3-1.4-3-2.6 0-1.6 1.5-2 3-.4Z"/></svg></span><span class="brand-text"><span class="brand-name">gather<span>&amp;</span>grain</span><span class="brand-sub">Artisan Kitchen</span></span></a><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" th:href="@{/menu}">Menu</a><a class="nav-link" th:href="@{/cart}">Your cart</a><div class="theme-switch" role="group" aria-label="Color theme"><button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">☀ Light</button><button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">☾ Dark</button></div></nav></header>
+<main class="page-shell checkout-shell">
+  <div class="page-intro"><a class="back-link" th:href="@{/cart}">← Back to your cart</a><p class="eyebrow">FINAL PASS</p><h1>Ready for the fire<span class="heading-period">.</span></h1><p class="page-subtitle">Choose how you'd like it served and add any notes for our chefs.</p></div>
+  <div th:if="${errorMessage}" class="notice notice-error" role="alert" th:text="${errorMessage}"></div>
+  <div class="checkout-layout">
+    <section class="checkout-card">
+      <div class="checkout-card-heading"><span class="step-number">01</span><div><p class="eyebrow">THE SELECTION</p><h2>Firing to order.</h2></div></div>
+      <div class="checkout-items"><div class="checkout-item" th:each="item : ${cartItems}"><div><strong th:text="${item.name}">Dish</strong><span>Qty <span th:text="${item.quantity}">1</span> · ₹<span th:text="${item.unitPrice}">0.00</span> each</span></div><strong>₹<span th:text="${item.lineTotal}">0.00</span></strong></div></div>
+      <div class="checkout-note"><span aria-hidden="true">✳</span><p>Your ticket goes straight to our live kitchen pass with real-time stage updates.</p></div>
+    </section>
+    <aside class="bill-card checkout-bill">
+      <div class="checkout-card-heading"><span class="step-number">02</span><div><p class="eyebrow">SETTLEMENT &amp; NOTES</p><h2>Complete your order.</h2></div></div>
+      <div class="bill-rows"><div><span>Subtotal</span><span>₹<span th:text="${bill.subtotal}">0.00</span></span></div><div class="discount-row"><span>Discount</span><span>− ₹<span th:text="${bill.discount}">0.00</span></span></div><div><span>Tax</span><span>₹<span th:text="${bill.tax}">0.00</span></span></div></div>
+      <div class="bill-total"><span>Total</span><strong>₹<span th:text="${bill.total}">0.00</span></strong></div>
+      <form th:action="@{/checkout/confirm}" method="post" id="checkout-confirm-form">
+        <input type="hidden" name="checkoutToken" th:value="${checkoutToken}">
+        <div class="checkout-prefs">
+          <div class="pref-group">
+            <span class="pref-label">Fulfillment</span>
+            <div class="pref-pills">
+              <label class="pref-pill"><input type="radio" name="fulfillmentType" value="Dine-in Table" checked><span>Dine-in Table</span></label>
+              <label class="pref-pill"><input type="radio" name="fulfillmentType" value="Counter Pickup"><span>Counter Pickup</span></label>
+              <label class="pref-pill"><input type="radio" name="fulfillmentType" value="Express Delivery"><span>Express Delivery</span></label>
+            </div>
+          </div>
+          <div class="pref-group payment-section">
+            <div class="payment-header-row">
+              <span class="pref-label">Payment method</span>
+              <span class="payment-badge">Demo · ₹0 charged</span>
+            </div>
+            <div class="payment-methods" role="radiogroup" aria-label="Payment method">
+              <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="UPI / Instant" data-pay-panel="upi" checked>
+                <div class="payment-option-card">
+                  <span class="payment-icon" aria-hidden="true">⚡</span>
+                  <div>
+                    <strong>UPI / Instant</strong>
+                    <span>GPay, PhonePe, Paytm</span>
+                  </div>
+                </div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="Card" data-pay-panel="card">
+                <div class="payment-option-card">
+                  <span class="payment-icon" aria-hidden="true">💳</span>
+                  <div>
+                    <strong>Card</strong>
+                    <span>Visa, Mastercard, RuPay</span>
+                  </div>
+                </div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="paymentMethod" value="Pay at Counter" data-pay-panel="counter">
+                <div class="payment-option-card">
+                  <span class="payment-icon" aria-hidden="true">🏪</span>
+                  <div>
+                    <strong>Counter</strong>
+                    <span>Cash or Tap at pickup</span>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div class="payment-panel" id="payment-panel-upi">
+              <div class="upi-apps">
+                <button type="button" class="upi-chip active" data-upi-suffix="@okaxis">GPay</button>
+                <button type="button" class="upi-chip" data-upi-suffix="@ybl">PhonePe</button>
+                <button type="button" class="upi-chip" data-upi-suffix="@paytm">Paytm</button>
+              </div>
+              <label class="sr-only" for="upi-id-input">UPI ID</label>
+              <input id="upi-id-input" type="text" class="pref-input" value="guest@okaxis" placeholder="yourname@okaxis" autocomplete="off">
+            </div>
+
+            <div class="payment-panel" id="payment-panel-card" hidden>
+              <div class="sim-card-preview">
+                <div class="sim-card-top"><span>VIRTUAL DEMO CARD</span><span>•••• 4242</span></div>
+                <div class="sim-card-bottom"><span id="sim-card-holder">GATHER GUEST</span><span>12/29</span></div>
+              </div>
+              <input type="text" class="pref-input" id="sim-card-name" placeholder="Cardholder name (demo)" value="Gather Guest" maxlength="40">
+            </div>
+
+            <div class="payment-panel" id="payment-panel-counter" hidden>
+              <p class="counter-pay-note">Pay via cash, UPI, or card directly at the kitchen pass when your ticket is ready.</p>
+            </div>
+          </div>
+          <div class="pref-group">
+            <label class="pref-label" for="kitchen-note">Special kitchen note (optional)</label>
+            <input id="kitchen-note" name="kitchenNote" type="text" class="pref-input" maxlength="120" placeholder="e.g. Extra spicy, dressing on the side…">
+          </div>
+          <label class="stock-toggle pref-toggle">
+            <input type="checkbox" name="ecoCutlery" value="true" checked>
+            <span>Include eco-friendly bamboo cutlery &amp; napkins</span>
+          </label>
+        </div>
+        <button class="button button-dark button-wide" type="submit" id="place-order-btn" th:attr="data-total=${bill.total}">Pay ₹<span th:text="${bill.total}">0.00</span> via UPI <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="secure-note"><span>♡</span> No payment required. Nothing is charged.</p>
+    </aside>
+  </div>
+</main>
+<footer class="site-footer"><a class="brand footer-brand" th:href="@{/menu}"><span class="brand-emblem" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 6v4"/><path d="M12 6c1.5-1.6 3-1.2 3 .4 0 1.2-1.4 2-3 2.6-1.6-.6-3-1.4-3-2.6 0-1.6 1.5-2 3-.4Z"/></svg></span><span class="brand-text"><span class="brand-name">gather<span>&amp;</span>grain</span><span class="brand-sub">Artisan Kitchen</span></span></a><p>Crafted fresh daily · Fired to order.</p><a th:href="@{/cart}">Your cart</a></footer>
+<script th:src="@{/js/theme.js}" defer></script>
+<script th:src="@{/js/app.js(v=20261208o)}" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+app:
+  tax-rate: 0.05
+  max-quantity-per-item: 10
+  coupons:
+    SAVE10:
+      type: PERCENT
+      value: 10.00
+      min-subtotal: 300.00
+    FLAT50:
+      type: FLAT
+      value: 50.00
+      min-subtotal: 500.00
+spring:
+  thymeleaf:
+    check-template-location: false
