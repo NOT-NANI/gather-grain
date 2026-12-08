@@ -16,18 +16,21 @@ Gather & Grain is a server-rendered and real-time **food ordering and bill manag
 
 ## Screenshot Gallery
 
-> **Note:** Automated browser screenshots could not be captured in this environment because neither Playwright nor Chrome remote debugging was available. Add your PNG captures (recommended `1280x720`) to `docs/screenshots/` using the filenames below:
+| Menu (Desktop) | Dark Theme |
+|---|---|
+| ![Menu Desktop](docs/screenshots/menu-desktop.png) | ![Dark Theme](docs/screenshots/dark-theme.png) |
 
-| Screen | Expected File | Status |
-|---|---|---|
-| Menu (Desktop) | `docs/screenshots/menu-desktop.png` | Pending capture |
-| Menu (Mobile width) | `docs/screenshots/menu-mobile.png` | Pending capture |
-| Cart with coupon applied | `docs/screenshots/cart-coupon.png` | Pending capture |
-| Checkout & payment simulation | `docs/screenshots/checkout.png` | Pending capture |
-| Order summary & receipt | `docs/screenshots/order-summary.png` | Pending capture |
-| Live kitchen tracking (SSE) | `docs/screenshots/live-kitchen-tracking.png` | Pending capture |
-| Wishlist drawer | `docs/screenshots/wishlist.png` | Pending capture |
-| Dark theme | `docs/screenshots/dark-theme.png` | Pending capture |
+| Cart with `SAVE10` Applied | Checkout & Payment Simulation |
+|---|---|
+| ![Cart with Coupon](docs/screenshots/cart-coupon.png) | ![Checkout](docs/screenshots/checkout.png) |
+
+| Order Summary & Receipt | Live Kitchen Tracking (SSE) |
+|---|---|
+| ![Order Summary](docs/screenshots/order-summary.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
+
+| Wishlist Drawer | Menu (Mobile Width) |
+|---|---|
+| ![Wishlist Drawer](docs/screenshots/wishlist.png) | ![Menu Mobile](docs/screenshots/menu-mobile.png) |
 
 ---
 
