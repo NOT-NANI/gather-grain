@@ -48,10 +48,10 @@ The screenshots below follow the complete end-to-end ordering journey in sequenc
 | ![Order Summary](docs/screenshots/order-summary.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
 | *Order confirmation ticket `ORD-yyyyMMdd-NNNN` and initial kitchen stage.* | *Real-time SSE kitchen progression (`Cooking now`) with live ETA.* |
 
-| 13. Dark Theme | 14. Mobile Responsive Menu (`390x844`) |
-|---|---|
-| ![Dark Theme](docs/screenshots/dark-theme.png) | ![Menu Mobile](docs/screenshots/menu-mobile.png) |
-| *Midnight Charcoal & Saffron dark mode persisted in `localStorage`.* | *Responsive single-column mobile layout.* |
+### 13. Dark Theme
+
+![Dark Theme](docs/screenshots/dark-theme.png)
+*Midnight Charcoal & Saffron dark mode persisted in `localStorage`.*
 
 ---
 
