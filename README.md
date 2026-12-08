@@ -124,19 +124,6 @@ Browser (Thymeleaf + app.js)
 - **Idempotent Checkout**: One-time `UUID` `checkoutToken` prevents duplicate orders on double-clicks or browser refreshes.
 - **Real-Time SSE Streaming**: Live 5-stage kitchen progression pushed over `SseEmitter` without client polling.
 
-### Quick API Try-It (`curl`)
-
-```sh
-# Search in-stock spicy dishes
-curl "http://localhost:8080/api/menu?dietary=spicy&inStockOnly=true"
-
-# Add a dish to your session cart & apply SAVE10
-curl -c cookies.txt -b cookies.txt -X POST http://localhost:8080/api/cart/add \
-  -H "Content-Type: application/json" -d '{"itemId":5,"quantity":1}'
-curl -c cookies.txt -b cookies.txt -X POST http://localhost:8080/api/cart/coupon \
-  -H "Content-Type: application/json" -d '{"code":"SAVE10"}'
-```
-
 ---
 
 ## Business Rules
