@@ -5,6 +5,10 @@ Food Ordering and Bill Management Website (Spring MVC)
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen)
 ![Build](https://img.shields.io/badge/Build-Maven-blue)
+![Academic Project](https://img.shields.io/badge/3rd%20Semester%20Java%20Project-Successfully%20Completed-success)
+[![Java CI with Maven](https://github.com/NOT-NANI/gather-grain/actions/workflows/ci.yml/badge.svg)](https://github.com/NOT-NANI/gather-grain/actions/workflows/ci.yml)
+
+> **Academic Milestone:** Designed and built as the **3rd Semester Faculty-Assigned Java Project** — **successfully completed** with full-stack Spring MVC + REST/SSE architecture, automated JUnit 5 tests, and an 85% JaCoCo service coverage gate.
 
 ---
 
@@ -109,6 +113,29 @@ Browser (Thymeleaf + app.js)
 - **Controllers (`com.example.foodorder.web`, `com.example.foodorder.web.api`)**: Bind request data, delegate to services, and return Thymeleaf views or JSON/SSE responses.
 - **Services (`com.example.foodorder.service`)**: Enforce quantity, stock, coupon, billing, idempotent checkout, and kitchen tracking rules.
 - **SSE Tracking**: `OrderTrackingService` registers active orders and advances stages every `6` seconds via a daemon `ScheduledExecutorService`, broadcasting `status` events to all `SseEmitter` subscribers on `GET /api/orders/{orderNumber}/stream`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for deeper concurrency and SSE notes.
+
+---
+
+## Engineering & OOP Highlights
+
+- **Layered OOP & Dependency Injection**: Strict separation between controllers, domain records (`MenuItem`, `CartItem`, `BillBreakdown`, `OrderSummary`), services, and repository interfaces (`MenuRepository`), wired via constructor injection.
+- **Financial Precision**: All prices, discounts, taxes, and totals use `BigDecimal` with `RoundingMode.HALF_UP` to 2 decimal places—avoiding floating-point rounding drift.
+- **Thread Safety**: Per-session `Cart` synchronization, synchronized daily sequential order numbering (`OrderNumberGenerator`), and `ConcurrentHashMap` / `CopyOnWriteArrayList` in `OrderTrackingService`.
+- **Idempotent Checkout**: One-time `UUID` `checkoutToken` prevents duplicate orders on double-clicks or browser refreshes.
+- **Real-Time SSE Streaming**: Live 5-stage kitchen progression pushed over `SseEmitter` without client polling.
+
+### Quick API Try-It (`curl`)
+
+```sh
+# Search in-stock spicy dishes
+curl "http://localhost:8080/api/menu?dietary=spicy&inStockOnly=true"
+
+# Add a dish to your session cart & apply SAVE10
+curl -c cookies.txt -b cookies.txt -X POST http://localhost:8080/api/cart/add \
+  -H "Content-Type: application/json" -d '{"itemId":5,"quantity":1}'
+curl -c cookies.txt -b cookies.txt -X POST http://localhost:8080/api/cart/coupon \
+  -H "Content-Type: application/json" -d '{"code":"SAVE10"}'
+```
 
 ---
 
