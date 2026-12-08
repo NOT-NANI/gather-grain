@@ -24,9 +24,13 @@ Gather & Grain is a server-rendered and real-time **food ordering and bill manag
 |---|---|
 | ![Cart with Coupon](docs/screenshots/cart-coupon.png) | ![Checkout](docs/screenshots/checkout.png) |
 
-| Order Summary & Receipt | Live Kitchen Tracking (SSE) |
+| Order Summary & Live Tracker | Order Placed & Receipt |
 |---|---|
-| ![Order Summary](docs/screenshots/order-summary.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
+| ![Order Summary](docs/screenshots/order-summary.png) | ![Order Placed Receipt](docs/screenshots/order-placed.png) |
+
+| Payment Simulation (Card) | Live Kitchen Tracking (SSE) |
+|---|---|
+| ![Payment Section](docs/screenshots/payment-section.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
 
 | Wishlist Drawer | Menu (Mobile Width) |
 |---|---|
