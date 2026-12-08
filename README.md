@@ -16,25 +16,42 @@ Gather & Grain is a server-rendered and real-time **food ordering and bill manag
 
 ## Screenshot Gallery
 
-| Menu (Desktop) | Dark Theme |
-|---|---|
-| ![Menu Desktop](docs/screenshots/menu-desktop.png) | ![Dark Theme](docs/screenshots/dark-theme.png) |
+The screenshots below follow the complete end-to-end ordering journey in sequence:
 
-| Cart with `SAVE10` Applied | Checkout & Payment Simulation |
+| 1. Hero & Menu Landing (Light) | 2. Highlighted Offers & Deals |
+|---|---|
+| ![Menu Desktop](docs/screenshots/menu-desktop.png) | ![Highlighted Offers](docs/screenshots/menu-offers-grid.png) |
+| *Dark Espresso hero banner, Chef's Signature card, and Filter Dock.* | *Top offers spotlight with discount ribbons, strike-through prices, and wishlist hearts.* |
+
+| 3. Menu Categories (4-Column Grid) | 4. Dish Quick-View Modal |
+|---|---|
+| ![Menu Categories](docs/screenshots/menu-categories.png) | ![Dish Quick View](docs/screenshots/dish-quick-view.png) |
+| *Mains and Drinks sections with dietary tags, prep times, and sold-out badges.* | *Prep time, calories, allergens, chef's note, and live quantity stepper.* |
+
+| 5. Meal Builder (1-Click Combos) | 6. Wishlist Drawer (Saved Favourites) |
+|---|---|
+| ![Meal Builder](docs/screenshots/meal-builder.png) | ![Wishlist Drawer](docs/screenshots/wishlist.png) |
+| *Curated combos with animated dish previews that auto-apply `SAVE10`.* | *Session-saved favourites with 1-click `Add +` move-to-cart.* |
+
+| 7. Cart & Live Coupon Ledger | 8. Checkout & Fulfillment Options |
 |---|---|
 | ![Cart with Coupon](docs/screenshots/cart-coupon.png) | ![Checkout](docs/screenshots/checkout.png) |
+| *Itemized bill with `SAVE10` applied and `FLAT50` unlocked chip.* | *Order review with fulfillment mode (`Dine-in`, `Pickup`, `Delivery`) and notes.* |
 
-| Order Summary & Live Tracker | Order Placed & Receipt |
+| 9. Interactive Payment Simulation | 10. Order Placed & Official Receipt |
 |---|---|
-| ![Order Summary](docs/screenshots/order-summary.png) | ![Order Placed Receipt](docs/screenshots/order-placed.png) |
+| ![Payment Section](docs/screenshots/payment-section.png) | ![Order Placed Receipt](docs/screenshots/order-placed.png) |
+| *UPI, Card (Virtual Demo Card preview), and Counter payment options.* | *Confirmed order receipt with coupon, fulfillment tags, and tax breakdown.* |
 
-| Payment Simulation (Card) | Live Kitchen Tracking (SSE) |
+| 11. Order Summary & Live Tracker | 12. Live Kitchen Tracking (SSE) |
 |---|---|
-| ![Payment Section](docs/screenshots/payment-section.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
+| ![Order Summary](docs/screenshots/order-summary.png) | ![Live Kitchen Tracking](docs/screenshots/live-kitchen-tracking.png) |
+| *Order confirmation ticket `ORD-yyyyMMdd-NNNN` and initial kitchen stage.* | *Real-time SSE kitchen progression (`Cooking now`) with live ETA.* |
 
-| Wishlist Drawer | Menu (Mobile Width) |
+| 13. Dark Theme | 14. Mobile Responsive Menu (`390x844`) |
 |---|---|
-| ![Wishlist Drawer](docs/screenshots/wishlist.png) | ![Menu Mobile](docs/screenshots/menu-mobile.png) |
+| ![Dark Theme](docs/screenshots/dark-theme.png) | ![Menu Mobile](docs/screenshots/menu-mobile.png) |
+| *Midnight Charcoal & Saffron dark mode persisted in `localStorage`.* | *Responsive single-column mobile layout.* |
 
 ---
 
